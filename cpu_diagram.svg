@@ -1,106 +1,84 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 30 760 460" font-family="Helvetica, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
-  <defs>
-    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker>
-    <marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C0392B"/></marker>
-    <marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7D7D7D"/></marker>
-  </defs>
-  <rect x="0" y="30" width="760" height="460" fill="#fff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="560" viewBox="0 0 840 560" font-family="Helvetica, Arial, sans-serif">
+  <rect x="0" y="0" width="840" height="560" fill="#ffffff"/>
 
-  <!-- buses -->
-  <line x1="28" y1="130" x2="570" y2="130" stroke="#7D7D7D" stroke-width="6" marker-end="url(#ahg)"/>
-  <text x="330" y="122" text-anchor="middle" font-size="10" font-weight="bold" fill="#555">ADDRESS BUS (8 bits)</text>
-  <line x1="40" y1="300" x2="570" y2="300" stroke="#7D7D7D" stroke-width="6" marker-start="url(#ahg)" marker-end="url(#ahg)"/>
-  <text x="300" y="318" text-anchor="middle" font-size="10" font-weight="bold" fill="#555">DATA BUS (8 bits)</text>
+  <!-- Title -->
+  <text x="420" y="34" font-size="22" font-weight="bold" text-anchor="middle">SAP-8 CPU Block Diagram</text>
+  <text x="420" y="56" font-size="13" text-anchor="middle" fill="#555">8-bit CPU  —  Bus  —  RAM</text>
 
-  <!-- RAM -->
-  <rect x="580" y="70" width="150" height="330" rx="6" fill="#EDEDED" stroke="#111" stroke-width="1.5"/>
-  <text x="655" y="96" text-anchor="middle" font-size="15" font-weight="bold">RAM</text>
-  <text x="655" y="112" text-anchor="middle" font-size="10">256 x 8 bits</text>
-  <rect x="600" y="150" width="110" height="60" fill="#DCE9F7" stroke="#111"/>
-  <text x="655" y="176" text-anchor="middle" font-size="11" font-weight="bold">CODE</text>
-  <text x="655" y="192" text-anchor="middle" font-size="10">0x00 - 0x3F</text>
-  <rect x="600" y="215" width="110" height="70" fill="#FFF3B8" stroke="#111"/>
-  <text x="655" y="243" text-anchor="middle" font-size="11" font-weight="bold">DATA</text>
-  <text x="655" y="259" text-anchor="middle" font-size="10">0x40 - 0xFF</text>
-  <text x="584" y="126" font-size="9" font-weight="bold">ADDR</text>
-  <text x="584" y="296" font-size="9" font-weight="bold">DATA</text>
+  <!-- ===================== CPU boundary ===================== -->
+  <rect x="40" y="80" width="500" height="440" rx="10" fill="none" stroke="#333" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="55" y="102" font-size="13" font-weight="bold" fill="#333">CPU</text>
 
-  <!-- PC -->
-  <rect x="40" y="44" width="120" height="52" rx="5" fill="#DCE9F7" stroke="#111" stroke-width="1.5"/>
-  <text x="100" y="68" text-anchor="middle" font-size="13" font-weight="bold">PC</text>
-  <text x="100" y="84" text-anchor="middle" font-size="9">program counter (8 bit)</text>
-  <line x1="100" y1="96" x2="100" y2="130" stroke="#111" stroke-width="1.5" marker-start="url(#ah)" marker-end="url(#ah)"/>
-  <text x="108" y="116" font-size="9">PC &lt;-&gt; addr (fetch / jump)</text>
-  <text x="168" y="40" font-size="9">PC &lt;- PC + 1  (+ 2 if instruction has an operand)</text>
+  <!-- SPR group -->
+  <rect x="70" y="118" width="200" height="130" rx="6" fill="#e8eefc" stroke="#2b4b8a" stroke-width="2"/>
+  <text x="170" y="138" font-size="13" font-weight="bold" text-anchor="middle">SPR (special purpose)</text>
+  <rect x="86" y="150" width="168" height="26" rx="4" fill="#fff" stroke="#2b4b8a"/>
+  <text x="170" y="168" font-size="12" text-anchor="middle">PC — program counter (8-bit)</text>
+  <rect x="86" y="182" width="168" height="26" rx="4" fill="#fff" stroke="#2b4b8a"/>
+  <text x="170" y="200" font-size="12" text-anchor="middle">IR — instruction register (8-bit)</text>
+  <rect x="86" y="214" width="168" height="26" rx="4" fill="#fff" stroke="#2b4b8a"/>
+  <text x="170" y="232" font-size="12" text-anchor="middle">Z — zero flag (1-bit)</text>
 
-  <!-- instruction registers -->
-  <rect x="40" y="160" width="120" height="118" rx="5" fill="#EAF1FA" stroke="#111" stroke-width="1.5"/>
-  <rect x="48" y="168" width="104" height="44" rx="3" fill="#DCE9F7" stroke="#111"/>
-  <text x="100" y="186" text-anchor="middle" font-size="12" font-weight="bold">IR</text>
-  <text x="100" y="202" text-anchor="middle" font-size="9">opcode byte</text>
-  <rect x="48" y="222" width="104" height="48" rx="3" fill="#DCE9F7" stroke="#111"/>
-  <text x="100" y="240" text-anchor="middle" font-size="12" font-weight="bold">OPR</text>
-  <text x="100" y="256" text-anchor="middle" font-size="9">operand (addr / imm)</text>
-  <line x1="100" y1="300" x2="100" y2="278" stroke="#111" stroke-width="1.5" marker-end="url(#ah)"/>
-  <text x="108" y="292" font-size="9">fetched bytes</text>
-  <path d="M 40 246 L 28 246 L 28 130" fill="none" stroke="#111" stroke-width="1.5" marker-end="url(#ah)"/>
-  <text x="20" y="200" font-size="9" transform="rotate(-90 20 200)" text-anchor="middle">operand -&gt; addr</text>
+  <!-- GPR group -->
+  <rect x="300" y="118" width="210" height="130" rx="6" fill="#fff3e0" stroke="#b5691f" stroke-width="2"/>
+  <text x="405" y="138" font-size="13" font-weight="bold" text-anchor="middle">GPR (general purpose)</text>
+  <rect x="316" y="150" width="80" height="40" rx="4" fill="#fff" stroke="#b5691f"/>
+  <text x="356" y="175" font-size="13" text-anchor="middle" font-weight="bold">R0</text>
+  <rect x="412" y="150" width="80" height="40" rx="4" fill="#fff" stroke="#b5691f"/>
+  <text x="452" y="175" font-size="13" text-anchor="middle" font-weight="bold">R1</text>
+  <rect x="316" y="198" width="80" height="40" rx="4" fill="#fff" stroke="#b5691f"/>
+  <text x="356" y="223" font-size="13" text-anchor="middle" font-weight="bold">R2</text>
+  <rect x="412" y="198" width="80" height="40" rx="4" fill="#fff" stroke="#b5691f"/>
+  <text x="452" y="223" font-size="13" text-anchor="middle" font-weight="bold">R3</text>
 
-  <!-- control unit -->
-  <rect x="230" y="160" width="170" height="108" rx="6" fill="#FDE3BF" stroke="#111" stroke-width="1.5"/>
-  <text x="315" y="204" text-anchor="middle" font-size="13" font-weight="bold">CONTROL UNIT</text>
-  <text x="315" y="220" text-anchor="middle" font-size="9">decode opcode</text>
-  <text x="315" y="233" text-anchor="middle" font-size="9">fetch -&gt; decode -&gt; execute</text>
-  <line x1="152" y1="190" x2="230" y2="190" stroke="#111" stroke-width="1.5" marker-end="url(#ah)"/>
-  <text x="191" y="184" text-anchor="middle" font-size="9">opcode</text>
-
-  <!-- Z flag -->
-  <rect x="440" y="150" width="70" height="44" rx="5" fill="#F6D5D5" stroke="#111" stroke-width="1.5"/>
-  <text x="475" y="170" text-anchor="middle" font-size="13" font-weight="bold">Z</text>
-  <text x="475" y="185" text-anchor="middle" font-size="9">zero flag</text>
-  <line x1="440" y1="172" x2="400" y2="172" stroke="#111" stroke-width="1.5" marker-end="url(#ah)"/>
-  <text x="420" y="166" text-anchor="middle" font-size="9">Z</text>
-
-  <!-- control signals (red dashed) -->
-  <path d="M 340 160 L 340 70 L 160 70" fill="none" stroke="#C0392B" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#ahr)"/>
-  <text x="250" y="64" text-anchor="middle" font-size="9" fill="#C0392B">load / inc</text>
-  <path d="M 400 245 L 580 245" fill="none" stroke="#C0392B" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#ahr)"/>
-  <text x="530" y="239" text-anchor="middle" font-size="9" fill="#C0392B">RD / WR</text>
-  <path d="M 370 268 L 370 350" fill="none" stroke="#C0392B" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#ahr)"/>
-  <text x="300" y="342" font-size="9" fill="#C0392B">ALU op, load A</text>
-
-  <!-- A register -->
-  <rect x="40" y="350" width="120" height="52" rx="5" fill="#DCE9F7" stroke="#111" stroke-width="1.5"/>
-  <text x="100" y="373" text-anchor="middle" font-size="13" font-weight="bold">A</text>
-  <text x="100" y="389" text-anchor="middle" font-size="9">accumulator (8 bit)</text>
-  <line x1="70" y1="350" x2="70" y2="300" stroke="#111" stroke-width="1.5" marker-start="url(#ah)" marker-end="url(#ah)"/>
-  <text x="76" y="334" font-size="9">LDA / STA</text>
+  <!-- Control Unit -->
+  <rect x="70" y="270" width="200" height="60" rx="6" fill="#eef3ee" stroke="#1f7a46" stroke-width="2"/>
+  <text x="170" y="298" font-size="14" font-weight="bold" text-anchor="middle">Control Unit</text>
+  <text x="170" y="318" font-size="11" text-anchor="middle" fill="#444">decode IR + sequence FDE</text>
 
   <!-- ALU -->
-  <rect x="360" y="350" width="150" height="52" rx="5" fill="#DDF0D0" stroke="#111" stroke-width="1.5"/>
-  <text x="435" y="372" text-anchor="middle" font-size="13" font-weight="bold">ALU</text>
-  <text x="435" y="388" text-anchor="middle" font-size="9">ADD  SUB  MUL  INR  DCR</text>
-  <line x1="160" y1="364" x2="360" y2="364" stroke="#111" stroke-width="1.5" marker-end="url(#ah)"/>
-  <text x="260" y="360" text-anchor="middle" font-size="9">A (input)</text>
-  <line x1="360" y1="390" x2="160" y2="390" stroke="#111" stroke-width="1.5" marker-end="url(#ah)"/>
-  <text x="260" y="404" text-anchor="middle" font-size="9">result -&gt; A</text>
-  <line x1="410" y1="300" x2="410" y2="350" stroke="#111" stroke-width="1.5" marker-end="url(#ah)"/>
-  <text x="416" y="330" font-size="9">RAM[addr]</text>
-  <line x1="480" y1="350" x2="480" y2="194" stroke="#111" stroke-width="1.5" marker-end="url(#ah)"/>
-  <text x="486" y="334" font-size="9">A == 0 ?</text>
+  <polygon points="300,270 510,270 480,350 330,350" fill="#fde8ec" stroke="#a5223c" stroke-width="2"/>
+  <text x="405" y="300" font-size="15" font-weight="bold" text-anchor="middle">ALU</text>
+  <text x="405" y="320" font-size="11" text-anchor="middle" fill="#444">ADD SUB MUL INC DEC</text>
+  <text x="405" y="336" font-size="11" text-anchor="middle" fill="#444">sets Z flag</text>
 
-  <!-- B register -->
-  <rect x="190" y="425" width="110" height="42" rx="5" fill="#DCE9F7" stroke="#111" stroke-width="1.5"/>
-  <text x="245" y="443" text-anchor="middle" font-size="13" font-weight="bold">B</text>
-  <text x="245" y="458" text-anchor="middle" font-size="9">temp (8 bit)</text>
-  <path d="M 90 402 L 90 438 L 190 438" fill="none" stroke="#111" stroke-width="1.5" marker-end="url(#ah)"/>
-  <text x="140" y="432" text-anchor="middle" font-size="9">MOV_AB</text>
-  <path d="M 190 456 L 120 456 L 120 402" fill="none" stroke="#111" stroke-width="1.5" marker-end="url(#ah)"/>
-  <text x="152" y="470" text-anchor="middle" font-size="9">MOV_BA</text>
+  <!-- data path note -->
+  <text x="170" y="380" font-size="12" text-anchor="middle" fill="#555">8-bit data path</text>
+  <text x="405" y="380" font-size="12" text-anchor="middle" fill="#555">result -&gt; GPR</text>
 
-  <!-- legend -->
-  <line x1="560" y1="430" x2="590" y2="430" stroke="#7D7D7D" stroke-width="5"/>
-  <text x="596" y="433" font-size="9">bus</text>
-  <line x1="630" y1="430" x2="660" y2="430" stroke="#C0392B" stroke-width="1.3" stroke-dasharray="4 3"/>
-  <text x="666" y="433" font-size="9">control signal</text>
-<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTozOGUzODI0NC0xYmVkLTQ1ZjQtYjI1Ni02ZmY0Y2UzOWMxYzkAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaDlDi06MXyj0QKY9RCB2sIoAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo4YTc2MWFlNy0xOGJiLTQwZTQtOTM1MC03ZDRlODNmZDQ1MjlscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoKK8yO594rLs+MaxjrGL4XQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggUcgy/n6AeRS6Q9NXMBy/TU81iS6pCmvIilZZ6bVo1AKkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaM5kl9vNbfumtwmx50C+4csAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIDhXCMqTTZCXyfcQG5MpiwNS4bZMWuS5bG6MCjuh4XY0ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GR/BZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjM4ZTM4MjQ0LTFiZWQtNDVmNC1iMjU2LTZmZjRjZTM5YzFjOS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmUyZTkwMjczLTMxNTctNDAyMi04NWEyLWYzYWQxMmE2NjcyOHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBRyDL+foB5FLpD01cwHL9NTzWJLqkKa8iKVlnptWjUAqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggHtZsut7R39JT6FnsKUNRLJFwknV5V+bwxpk0N4526lWiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggpISVNV34Mb3sW3IYid2y6IPhQsQVwUyNJUIkUC4LlzZ0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQJyBJEURiz5q1/eWZp2LiaWzRaG3q/txxqJJI+9xN+nlbGDPfF9fpmSK9s26Iso/uz6ctot3gNoDgLDGtIKwqaA=</c2pa:manifest></metadata></svg>
+  <!-- internal arrows -->
+  <line x1="170" y1="248" x2="170" y2="270" stroke="#1f7a46" stroke-width="2"/>
+  <polygon points="170,270 165,261 175,261" fill="#1f7a46"/>
+  <line x1="405" y1="248" x2="405" y2="270" stroke="#a5223c" stroke-width="2"/>
+  <polygon points="405,270 400,261 410,261" fill="#a5223c"/>
+  <line x1="405" y1="350" x2="405" y2="248" stroke="#a5223c" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+  <!-- ===================== BUS ===================== -->
+  <rect x="556" y="110" width="28" height="410" fill="#d9d9d9" stroke="#888" stroke-width="1"/>
+  <text x="570" y="300" font-size="13" font-weight="bold" text-anchor="middle" transform="rotate(90 570 300)">8-bit DATA / ADDRESS BUS</text>
+
+  <!-- CPU <-> bus -->
+  <line x1="540" y1="180" x2="556" y2="180" stroke="#b5691f" stroke-width="2"/>
+  <line x1="540" y1="300" x2="556" y2="300" stroke="#a5223c" stroke-width="2"/>
+  <line x1="270" y1="200" x2="556" y2="200" stroke="#2b4b8a" stroke-width="1.5" stroke-dasharray="3 3"/>
+
+  <!-- ===================== RAM ===================== -->
+  <rect x="620" y="140" width="190" height="300" rx="8" fill="#eef3ee" stroke="#444" stroke-width="2"/>
+  <text x="715" y="166" font-size="16" font-weight="bold" text-anchor="middle">RAM</text>
+  <text x="715" y="186" font-size="11" text-anchor="middle" fill="#444">256 bytes (0x00..0xFF)</text>
+  <line x1="635" y1="198" x2="795" y2="198" stroke="#999" stroke-width="1"/>
+  <rect x="636" y="210" width="158" height="60" fill="#ffffff" stroke="#bbb"/>
+  <text x="715" y="234" font-size="12" text-anchor="middle">code segment</text>
+  <text x="715" y="252" font-size="12" text-anchor="middle">0x00 .. 0x3F</text>
+  <rect x="636" y="280" width="158" height="140" fill="#fbfbfb" stroke="#bbb"/>
+  <text x="715" y="304" font-size="12" text-anchor="middle">data segment</text>
+  <text x="715" y="322" font-size="12" text-anchor="middle">0x40 .. 0xFF</text>
+
+  <!-- bus <-> RAM -->
+  <line x1="584" y1="250" x2="620" y2="250" stroke="#444" stroke-width="3"/>
+  <polygon points="620,250 610,245 610,255" fill="#444"/>
+  <polygon points="584,250 594,245 594,255" fill="#444"/>
+
+  <!-- Caption -->
+  <text x="40" y="548" font-size="11" fill="#555">Figure 1. SAP-8 datapath: GPR (R0-R3), SPR (PC/IR/Z), ALU and Control Unit on an 8-bit bus to 256-byte RAM.</text>
+</svg>
