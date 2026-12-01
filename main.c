@@ -25,6 +25,9 @@ void  run_trace(const char *title, int win_start, int win_end);
 #define OP_STR 0x03
 #define OP_ADD 0x05
 #define OP_MUL 0x07
+#define OP_DEC 0x09
+#define OP_JMP 0x0A
+#define OP_JZ  0x0B
 #define OP_HLT 0xFF
 
 /* Helper: load an array of bytes into RAM starting at a given address. */
@@ -96,9 +99,53 @@ void run_mul(void) {
     printf(">>> result RAM[0x41] = %d\n", RAM[0x41]);
 }
 
+/* ==========================================================================
+ * PROGRAM 3 : EXPONENT 2^4   (Part C, Manasa)
+ * --------------------------------------------------------------------------
+ *   C source (same as prog2_power.c):
+ *       unsigned char base = 2, expo = 4, result = 1;
+ *       while (expo != 0) {
+ *           result = result * base;
+ *           expo   = expo - 1;
+ *       }
+ *       // store result at data address 0x42
+ *
+ *   Hand translation to SAP-8 (registers: R0=result, R1=base, R2=expo):
+ *       00: LDI R0, 1      ; result = 1
+ *       03: LDI R1, 2      ; base   = 2
+ *       06: LDI R2, 4      ; expo   = 4
+ *       09: JZ  0x11       ; while (expo != 0)  -- leave loop when Z==1
+ *       0B: MUL R0, R1     ; result = result * base
+ *       0D: DEC R2         ; expo = expo - 1    (also sets Z for the test)
+ *       0F: JMP 0x09       ; back to the while test
+ *       11: STR R0, 0x42   ; RAM[0x42] <- result
+ *       14: HLT
+ *
+ *   Note: the zero flag Z is set by the last LDI / MUL / DEC, so at the
+ *   loop test (JZ) Z already reflects expo (LDI R2 first time, DEC after).
+ * ========================================================================== */
+void run_pow(void) {
+    unsigned char prog[] = {
+        OP_LDI, 0, 1,              /* 00: LDI R0, 1     result = 1          */
+        OP_LDI, 1, 2,              /* 03: LDI R1, 2     base   = 2          */
+        OP_LDI, 2, 4,              /* 06: LDI R2, 4     expo   = 4          */
+        OP_JZ,  0x11,              /* 09: JZ  0x11      exit if expo == 0   */
+        OP_MUL, PAIR(0, 1),        /* 0B: MUL R0, R1    result *= base      */
+        OP_DEC, 2,                 /* 0D: DEC R2        expo--              */
+        OP_JMP, 0x09,              /* 0F: JMP 0x09      loop                */
+        OP_STR, 0, 0x42,           /* 11: STR R0, 0x42  RAM[0x42] = result  */
+        OP_HLT                     /* 14: HLT                               */
+    };
+    reset();
+    load(0x00, prog, sizeof(prog));
+    run_trace("PROGRAM 3 : EXPONENT  2^4 = 16 (result at RAM[0x42])", 0x00, 0x47);
+    printf(">>> result RAM[0x42] = %d\n", RAM[0x42]);
+}
+
 int main(void) {
     print_isa();      /* instruction-encoding table (with binary opcodes) */
     run_add();        /* sample program 1: add two numbers                */
     run_mul();        /* sample program 2: multiply two numbers           */
+    run_pow();        /* program 3: 2^4 (C translated to SAP-8)           */
     return 0;
 }
