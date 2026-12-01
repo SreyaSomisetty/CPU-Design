@@ -29,6 +29,7 @@ void  run_trace(const char *title, int win_start, int win_end);
 #define OP_JMP 0x0A
 #define OP_JZ  0x0B
 #define OP_HLT 0xFF
+#define OP_JNZ 0x0C
 
 /* Helper: load an array of bytes into RAM starting at a given address. */
 void load(int addr, const unsigned char *bytes, int n) {
@@ -40,32 +41,44 @@ void load(int addr, const unsigned char *bytes, int n) {
 #define PAIR(rd, rs) (unsigned char)(((rd) << 4) | (rs))
 
 /* ==========================================================================
- * PROGRAM 1 : ADD TWO NUMBERS
+ PROGRAM 1 : FACTORIAL 5! = 120
  * --------------------------------------------------------------------------
  *   C source:
- *       unsigned char a = 7;        // first number
- *       unsigned char b = 5;        // second number
- *       unsigned char sum = a + b;  // 7 + 5 = 12
- *       // store sum at data address 0x40
+ *       unsigned char n = 5;
+ *       unsigned char result = 1;
  *
- *   Hand translation to SAP-8 (registers: R0=a, R1=b):
- *       LDI R0, 7        ; R0 <- 7
- *       LDI R1, 5        ; R1 <- 5
- *       ADD R0, R1       ; R0 <- R0 + R1  (=12)
- *       STR R0, 0x40     ; RAM[0x40] <- R0
- *       HLT
+ *       while (n != 0) {
+ *           result = result * n;
+ *           n = n - 1;
+ *       }
+ *
+ *   SAP-8 registers:
+ *       R0 = n
+ *       R1 = result
+ *
+ *   Final result:
+ *       RAM[0x40] = 120
  * ========================================================================== */
-void run_add(void) {
+void run_factorial(void) {
     unsigned char prog[] = {
-        OP_LDI, 0, 7,              /* LDI R0, 7                     */
-        OP_LDI, 1, 5,              /* LDI R1, 5                     */
-        OP_ADD, PAIR(0, 1),        /* ADD R0, R1   -> R0 = 12       */
-        OP_STR, 0, 0x40,           /* STR R0, 0x40 -> RAM[0x40]=12  */
-        OP_HLT                     /* HLT                           */
+        OP_LDI, 0, 5,              /* 00: LDI R0, 5       n = 5       */
+        OP_LDI, 1, 1,              /* 03: LDI R1, 1       result = 1  */
+        OP_MUL, PAIR(1, 0),        /* 06: MUL R1, R0      result *= n */
+        OP_DEC, 0,                 /* 08: DEC R0          n--         */
+        OP_JNZ, 0x06,              /* 0A: JNZ 0x06        repeat loop */
+        OP_STR, 1, 0x40,           /* 0C: STR R1, 0x40    store result*/
+        OP_HLT                     /* 0F: HLT                         */
     };
+
     reset();
     load(0x00, prog, sizeof(prog));
-    run_trace("PROGRAM 1 : ADD  7 + 5 = 12 (result at RAM[0x40])", 0x00, 0x47);
+
+    run_trace(
+        "PROGRAM 1 : FACTORIAL 5! = 120 (result at RAM[0x40])",
+        0x00,
+        0x47
+    );
+
     printf(">>> result RAM[0x40] = %d\n", RAM[0x40]);
 }
 
@@ -144,8 +157,7 @@ void run_pow(void) {
 
 int main(void) {
     print_isa();      /* instruction-encoding table (with binary opcodes) */
-    run_add();        /* sample program 1: add two numbers                */
-    run_mul();        /* sample program 2: multiply two numbers           */
+    run_factorial();  /* Program 1: factorial                             */
     run_pow();        /* program 3: 2^4 (C translated to SAP-8)           */
     return 0;
 }
