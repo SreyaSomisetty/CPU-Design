@@ -3,3 +3,4 @@ __pycache__/
 sap8
 sap8_rec
 *.o
+.DS_Store
