@@ -101,26 +101,43 @@ void print_ram(int start, int end) {
     }
 }
 
-/* one segment row: non-zero bytes shown as value@addr */
-void print_segment_row(const char *name, int base, int end) {
-    int a;
-    printf("    %-5s [0x%02X..0x%02X] :", name, base, end);
-    for (a = base; a <= end; a++)
-        if (RAM[a] != 0) printf(" %02X@%02X", RAM[a], a);
-    printf("\n");
+/* one segment: rows of 8 bytes that hold data, or "(empty)" */
+void print_segment(const char *name, int base, int end) {
+    int row, col, used, any = 0;
+    for (row = base; row <= end; row += 8) {
+        used = 0;
+        for (col = 0; col < 8; col++) if (RAM[row + col]) used = 1;
+        if (!used) continue;
+        if (!any) printf("    | %-5s | 0x%02X-0x%02X |", name, base, end);
+        else      printf("    |       |           |");
+        printf(" 0x%02X:", row);
+        for (col = 0; col < 8; col++) printf(" %02X", RAM[row + col]);
+        printf("\n");
+        any = 1;
+    }
+    if (!any) printf("    | %-5s | 0x%02X-0x%02X | (empty)\n", name, base, end);
 }
 
-/* all four segments; stack shown live from SP up to the top */
+/* all four segments; the stack is shown slot by slot from SP to the top */
 void print_segments(void) {
     int a;
-    printf("  FOUR SEGMENTS (non-zero bytes shown as value@addr)\n");
-    print_segment_row("TEXT", TEXT_BASE, DATA_BASE - 1);
-    print_segment_row("DATA", DATA_BASE, HEAP_BASE - 1);
-    print_segment_row("HEAP", HEAP_BASE, STACK_BASE - 1);
-    printf("    STACK [0x%02X..0x%02X] : SP=0x%02X ->", STACK_BASE, STACK_TOP, SP);
-    if (SP == 0x00) printf(" (empty)");   /* SP wraps to 0 when empty */
-    else for (a = SP; a <= STACK_TOP; a++) printf(" %02X@%02X", RAM[a], a);
-    printf("\n");
+    printf("  MEMORY : FOUR SEGMENTS\n");
+    printf("    +-------+-----------+---------------------------------\n");
+    print_segment("TEXT", TEXT_BASE, DATA_BASE - 1);
+    print_segment("DATA", DATA_BASE, HEAP_BASE - 1);
+    print_segment("HEAP", HEAP_BASE, STACK_BASE - 1);
+    if (SP == 0x00) {                 /* SP wraps to 0x00 when empty */
+        printf("    | STACK | 0x%02X-0x%02X | (empty)  SP=0x00\n", STACK_BASE, STACK_TOP);
+    } else {
+        for (a = SP; a <= STACK_TOP; a++) {
+            if (a == SP) printf("    | STACK | 0x%02X-0x%02X |", STACK_BASE, STACK_TOP);
+            else         printf("    |       |           |");
+            printf(" 0x%02X: %02X  ", a, RAM[a]);
+            print_bin8(RAM[a]);
+            printf("%s\n", a == SP ? "   <- SP (top)" : "");
+        }
+    }
+    printf("    +-------+-----------+---------------------------------\n");
 }
 
 /* compute an ALU op, record it for display, set Z, return 8-bit result */
@@ -222,9 +239,10 @@ int step(void) {
     return !halted;
 }
 
-/* clear registers/flags; SP wraps to 0x00 meaning empty stack */
+/* clear RAM, registers and flags; SP wraps to 0x00 meaning empty stack */
 void reset(void) {
     int i;
+    for (i = 0; i < RAM_SIZE; i++) RAM[i] = 0;   /* clean memory per program */
     for (i = 0; i < NUM_GPR; i++) R[i] = 0;
     PC = 0; IR = 0; Z = 0; halted = 0;
     SP = (unsigned char)(STACK_TOP + 1);
