@@ -1,4 +1,5 @@
 __pycache__/
 *.pyc
 sap8
+sap8_rec
 *.o

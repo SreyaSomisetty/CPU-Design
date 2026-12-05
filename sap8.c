@@ -12,15 +12,23 @@
  *
  * MACHINE MODEL
  *   Data path .. 8 bits (all arithmetic wraps modulo 256).
- *   RAM ........ 256 bytes, addresses 0x00..0xFF.
- *                Convention: code at 0x00..0x3F, data at 0x40..0xFF.
+ *   RAM ........ 256 bytes, addresses 0x00..0xFF, split into FOUR SEGMENTS
+ *                (a standard program layout):
+ *                  TEXT  (code)   0x00..0x3F
+ *                  DATA  (globals)0x40..0x7F
+ *                  HEAP           0x80..0xBF   (reserved; unused here)
+ *                  STACK          0xC0..0xFF   (grows DOWN from 0xFF)
  *   Registers
  *     GPR (general purpose) : R0 R1 R2 R3   (8-bit each)
  *     SPR (special purpose) : PC (program counter), IR (instruction register),
- *                             Z  (zero flag, 1 bit)
+ *                             SP (stack pointer), Z (zero flag, 1 bit)
  *     ALU                   : shows the last operation performed and its result
  *
- * INSTRUCTION FORMAT  (variable length: 1 or 2 bytes)
+ *   The stack + CALL/RET make recursion possible: CALL pushes the return
+ *   address, RET pops it, and PUSH/POP save and restore a register across a
+ *   recursive call. The recursive factorial demo relies on this.
+ *
+ * INSTRUCTION FORMAT  (variable length: 1, 2 or 3 bytes)
  *   byte 0 : opcode
  *   byte 1 : operand  -- only for instructions that need one
  *            (an 8-bit immediate, a RAM address, or a packed register pair)
@@ -47,6 +55,10 @@ int printf(const char *fmt, ...);
 #define OP_JMP   0x0A   /* PC <- addr                                        */
 #define OP_JZ    0x0B   /* if Z==1: PC <- addr                               */
 #define OP_JNZ   0x0C   /* if Z==0: PC <- addr                               */
+#define OP_PUSH  0x0D   /* SP <- SP-1; RAM[SP] <- Rd     operand: reg        */
+#define OP_POP   0x0E   /* Rd <- RAM[SP]; SP <- SP+1     operand: reg        */
+#define OP_CALL  0x0F   /* push return addr; PC <- addr  operand: addr       */
+#define OP_RET   0x10   /* pop return addr into PC                           */
 #define OP_HLT   0xFF   /* halt                                              */
 
 /* LDI and LDR/STR need a register AND a byte, so they use a 3-byte form:
@@ -54,12 +66,19 @@ int printf(const char *fmt, ...);
  *   LDR : opcode, reg, addr
  *   STR : opcode, reg, addr
  * MOV/ADD/SUB/MUL use 2 bytes: opcode, (Rd<<4 | Rs).
- * INC/DEC use 2 bytes: opcode, reg.
- * JMP/JZ/JNZ use 2 bytes: opcode, addr.
- * NOP/HLT use 1 byte. */
+ * INC/DEC/PUSH/POP use 2 bytes: opcode, reg.
+ * JMP/JZ/JNZ/CALL use 2 bytes: opcode, addr.
+ * NOP/RET/HLT use 1 byte. */
 
 #define RAM_SIZE   256
 #define NUM_GPR    4
+
+/* Four-segment memory layout (boundaries are a software convention). */
+#define TEXT_BASE  0x00     /* code                                          */
+#define DATA_BASE  0x40     /* global data / results                         */
+#define HEAP_BASE  0x80     /* heap (reserved, unused in this project)       */
+#define STACK_BASE 0xC0     /* stack region 0xC0..0xFF                       */
+#define STACK_TOP  0xFF     /* SP starts here and grows DOWN                 */
 
 /* --------------------------------------------------------------------------
  * CPU state
@@ -68,6 +87,7 @@ unsigned char RAM[RAM_SIZE];      /* main memory                              */
 unsigned char R[NUM_GPR];         /* general-purpose registers R0..R3         */
 unsigned char PC;                 /* program counter (SPR)                    */
 unsigned char IR;                 /* instruction register (SPR)               */
+unsigned char SP;                 /* stack pointer (SPR), grows down          */
 unsigned char Z;                  /* zero flag (SPR), 0 or 1                  */
 int halted;                       /* becomes 1 when HLT executes              */
 
@@ -104,7 +124,8 @@ void print_cpu(void) {
 
     printf("    SPR : PC=");
     print_bin8(PC);  printf(" (0x%02X)   IR=", PC);
-    print_bin8(IR);  printf(" (0x%02X)   Z=%d\n", IR, Z);
+    print_bin8(IR);  printf(" (0x%02X)   SP=", IR);
+    print_bin8(SP);  printf(" (0x%02X)   Z=%d\n", SP, Z);
 
     printf("    GPR :");
     for (i = 0; i < NUM_GPR; i++) {
@@ -143,6 +164,39 @@ void print_ram(int start, int end) {
         for (col = 0; col < 8; col++) printf("%c", ascii_of(RAM[row + col]));
         printf("\n");
     }
+}
+
+/* --------------------------------------------------------------------------
+ * Print the FOUR program segments (text, data, heap, stack) as a compact
+ * summary. For each segment we show the non-zero bytes so recursion is easy
+ * to follow; the stack is shown from SP upward to the top so the live frames
+ * are visible. Used by the recursive demo at each call and at the end.
+ * ------------------------------------------------------------------------ */
+void print_segment_row(const char *name, int base, int end) {
+    int a;
+    printf("    %-5s [0x%02X..0x%02X] :", name, base, end);
+    for (a = base; a <= end; a++) {
+        if (RAM[a] != 0) printf(" %02X@%02X", RAM[a], a);
+    }
+    printf("\n");
+}
+
+void print_segments(void) {
+    int a;
+    printf("  FOUR SEGMENTS (non-zero bytes shown as value@addr)\n");
+    print_segment_row("TEXT", TEXT_BASE, DATA_BASE - 1);
+    print_segment_row("DATA", DATA_BASE, HEAP_BASE - 1);
+    print_segment_row("HEAP", HEAP_BASE, STACK_BASE - 1);
+    /* Stack: show live region from SP up to STACK_TOP (top of stack).
+     * SP == 0x00 is the reset sentinel meaning "empty" (it wraps from
+     * STACK_TOP+1); otherwise SP points at the most recently pushed byte. */
+    printf("    STACK [0x%02X..0x%02X] : SP=0x%02X ->", STACK_BASE, STACK_TOP, SP);
+    if (SP == 0x00) {
+        printf(" (empty)");
+    } else {
+        for (a = SP; a <= STACK_TOP; a++) printf(" %02X@%02X", RAM[a], a);
+    }
+    printf("\n");
 }
 
 /* ==========================================================================
@@ -261,6 +315,31 @@ int step(void) {
             if (Z == 0) PC = addr;
             break;
 
+        case OP_PUSH:                      /* SP <- SP-1; RAM[SP] <- Rd       */
+            reg = fetch() & 0x0F;
+            SP = (unsigned char)(SP - 1);
+            RAM[SP] = R[reg];
+            break;
+
+        case OP_POP:                       /* Rd <- RAM[SP]; SP <- SP+1       */
+            reg = fetch() & 0x0F;
+            R[reg] = RAM[SP];
+            SP = (unsigned char)(SP + 1);
+            Z = (R[reg] == 0) ? 1 : 0;
+            break;
+
+        case OP_CALL:                      /* push return addr; PC <- addr    */
+            addr = fetch();                /* PC now points at next instr.    */
+            SP = (unsigned char)(SP - 1);
+            RAM[SP] = PC;                  /* save return address on stack    */
+            PC = addr;
+            break;
+
+        case OP_RET:                       /* pop return addr into PC         */
+            PC = RAM[SP];
+            SP = (unsigned char)(SP + 1);
+            break;
+
         case OP_HLT:                       /* halt                            */
             halted = 1;
             break;
@@ -280,6 +359,8 @@ void reset(void) {
     int i;
     for (i = 0; i < NUM_GPR; i++) R[i] = 0;
     PC = 0; IR = 0; Z = 0; halted = 0;
+    SP = (unsigned char)(STACK_TOP + 1); /* wraps to 0x00 = "empty"; first
+                                            PUSH does SP-- -> 0xFF            */
     alu_op = "--"; alu_a = 0; alu_b = 0; alu_r = 0;
 }
 
@@ -303,6 +384,10 @@ void print_isa(void) {
     printf("JMP a    | ");  print_bin8(OP_JMP); printf(" | 0x%02X        |   2   | PC <- addr\n", OP_JMP);
     printf("JZ  a    | ");  print_bin8(OP_JZ);  printf(" | 0x%02X        |   2   | if Z==1: PC <- addr\n", OP_JZ);
     printf("JNZ a    | ");  print_bin8(OP_JNZ); printf(" | 0x%02X        |   2   | if Z==0: PC <- addr\n", OP_JNZ);
+    printf("PUSH Rd  | ");  print_bin8(OP_PUSH);printf(" | 0x%02X        |   2   | SP--; RAM[SP] <- Rd\n", OP_PUSH);
+    printf("POP Rd   | ");  print_bin8(OP_POP); printf(" | 0x%02X        |   2   | Rd <- RAM[SP]; SP++\n", OP_POP);
+    printf("CALL a   | ");  print_bin8(OP_CALL);printf(" | 0x%02X        |   2   | push PC; PC <- addr\n", OP_CALL);
+    printf("RET      | ");  print_bin8(OP_RET); printf(" | 0x%02X        |   1   | pop PC\n", OP_RET);
     printf("HLT      | ");  print_bin8(OP_HLT); printf(" | 0x%02X        |   1   | halt\n", OP_HLT);
     printf("===========================================================\n");
     printf("Register-pair operand byte = (Rd << 4) | Rs.  Rd/Rs are 0..3.\n\n");
